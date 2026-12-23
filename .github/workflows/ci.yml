@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B verify
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  crash-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build every image
+        run: docker compose build
+      - name: Kill a server mid-run and check the books
+        run: scripts/crash-test.sh
+        env: { SKIP_BUILD: "1" }
+      - name: Start the demo and load the page
+        run: |
+          docker compose up -d --wait --no-build db kafka app-1 app-2 web
+          curl -fsS localhost:8080 | grep -q Handoff
+          curl -fsS localhost:8080/api/v1/stats
+          curl -fsS localhost:8080/v3/api-docs | grep -q /api/v1/orders

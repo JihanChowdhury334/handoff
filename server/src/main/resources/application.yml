@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: handoff
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/handoff}
+    username: ${DATABASE_USER:handoff}
+    password: ${DATABASE_PASSWORD:handoff}
+    hikari:
+      maximum-pool-size: ${DATABASE_POOL:20}
+      connection-timeout: 5000
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+        max.block.ms: 5000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+handoff:
+  matcher: ${MATCHER:cheapest_pair}
+  round-interval: ${ROUND_INTERVAL:1s}
+  offer-ttl: ${OFFER_TTL:15s}
+  # An idle courier not heard from for this long gets no offers.
+  stale-after: ${STALE_AFTER:10s}
+  # A courier silent for this long before pickup loses the order, which goes back in the queue.
+  abandon-after: ${ABANDON_AFTER:60s}
+  max-orders-per-round: 200
+  # Delivered orders are deleted after this long.
+  keep-delivered-for: ${KEEP_DELIVERED_FOR:7d}
