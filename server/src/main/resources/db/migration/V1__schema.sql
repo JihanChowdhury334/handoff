@@ -38,7 +38,9 @@ create table offers (
     courier_id uuid        not null references couriers (id),
     status     text        not null
         check (status in ('PENDING', 'ACCEPTED', 'DECLINED', 'EXPIRED', 'ABANDONED', 'COMPLETED')),
-    created_at timestamptz not null default now(),
+    -- Set with clock_timestamp(), not now(). now() is when the transaction began, which for a dispatch round
+    -- can be before the courier's previous job ended.
+    created_at timestamptz not null default clock_timestamp(),
     expires_at timestamptz not null,
     closed_at  timestamptz
 );

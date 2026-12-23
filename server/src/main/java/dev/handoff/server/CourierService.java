@@ -108,7 +108,7 @@ class CourierService {
     @Transactional
     public void decline(UUID offerId, UUID courierId) {
         UUID orderId = answer("""
-                update offers set status = 'DECLINED', closed_at = now()
+                update offers set status = 'DECLINED', closed_at = clock_timestamp()
                 where id = ? and courier_id = ? and status = 'PENDING'
                 returning order_id
                 """, offerId, courierId, "DECLINED");

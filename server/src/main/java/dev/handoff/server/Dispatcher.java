@@ -141,8 +141,8 @@ class Dispatcher {
         }
         double ttlSeconds = properties.offerTtl().toMillis() / 1000.0;
         jdbc.batchUpdate("""
-                insert into offers (id, order_id, courier_id, status, expires_at)
-                values (?, ?, ?, 'PENDING', now() + make_interval(secs => ?))
+                insert into offers (id, order_id, courier_id, status, created_at, expires_at)
+                values (?, ?, ?, 'PENDING', clock_timestamp(), clock_timestamp() + make_interval(secs => ?))
                 """,
                 pairs.stream()
                         .map(p -> new Object[] {UUID.randomUUID(), p.orderId(), p.courierId(), ttlSeconds})
@@ -159,7 +159,7 @@ class Dispatcher {
     @Transactional
     public int expireOffers() {
         List<Outbox.Subject> expired = jdbc.query("""
-                update offers set status = 'EXPIRED', closed_at = now()
+                update offers set status = 'EXPIRED', closed_at = clock_timestamp()
                 where id in (select id from offers where status = 'PENDING' and expires_at <= now()
                              for update skip locked)
                 returning order_id, courier_id
@@ -173,7 +173,7 @@ class Dispatcher {
     @Transactional
     public int releaseAbandoned() {
         List<Outbox.Subject> abandoned = jdbc.query("""
-                update offers set status = 'ABANDONED', closed_at = now()
+                update offers set status = 'ABANDONED', closed_at = clock_timestamp()
                 where id in (select f.id from offers f
                              join orders o on o.id = f.order_id
                              join courier_locations l on l.courier_id = f.courier_id

@@ -81,7 +81,7 @@ class OrderService {
                 """, orderId, courierId);
         if (changed == 1) {
             jdbc.update("""
-                    update offers set status = 'COMPLETED', closed_at = now()
+                    update offers set status = 'COMPLETED', closed_at = clock_timestamp()
                     where order_id = ? and courier_id = ? and status = 'ACCEPTED'
                     """, orderId, courierId);
             jdbc.update("update couriers set status = 'IDLE' where id = ?", courierId);

@@ -67,7 +67,7 @@ Each courier also reports its position every second. Half of the orders had a co
 
 ### What happens when a server dies?
 
-[scripts/crash-test.sh](scripts/crash-test.sh) kills one server without warning while 20 orders a second come in, restarts it 10 seconds later, then checks the database. In the last run, all 800 orders were delivered exactly once, no courier held two jobs at once, and the totals built from Kafka matched the orders table. The longest any order waited for a courier was 3.4 seconds. CI repeats this test on every pull request.
+[scripts/crash-test.sh](scripts/crash-test.sh) kills one server without warning while 20 orders a second come in, restarts it 10 seconds later, then checks the database. In the latest run, all 800 orders were delivered exactly once, no courier held two jobs at once, and the totals built from Kafka matched the orders table. The longest any order waited for a courier was between 3 and 7 seconds in each run. CI repeats this test on every pull request.
 
 ## Run the tests and measurements
 
