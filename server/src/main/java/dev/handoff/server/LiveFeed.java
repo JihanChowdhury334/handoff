@@ -19,7 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Streams the city to browsers: a full snapshot twice a second, and order events as they arrive.
+ * Streams the city to browsers: a full snapshot every second, and order events as they arrive.
  * A browser that reconnects needs no replay, because the next snapshot is complete.
  */
 @Component
@@ -81,7 +81,7 @@ class LiveFeed {
         return client.emitter;
     }
 
-    @Scheduled(fixedRate = 500)
+    @Scheduled(fixedRate = 1000)
     void sendSnapshot() {
         if (!clients.isEmpty()) {
             broadcast(new Message("snapshot", json.writeValueAsString(snapshot())));

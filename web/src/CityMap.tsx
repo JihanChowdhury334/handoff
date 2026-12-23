@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CITY_METRES, type Courier, type LiveOrder, type Point, type Snapshot } from './api'
 import { between } from './format'
 
-const SNAPSHOT_MS = 500
+const SNAPSHOT_MS = 1000
 const BLOCK_METRES = 500
 
 type Props = {

@@ -38,7 +38,7 @@ class OutboxRelay {
     }
 
     /** Runs at a fixed rate because fixed-delay tasks share one thread, and this can block while Kafka is down. */
-    @Scheduled(fixedRate = 100)
+    @Scheduled(fixedRate = 250)
     void relay() {
         try {
             while (Boolean.TRUE.equals(tx.execute(status -> relayBatch()))) {

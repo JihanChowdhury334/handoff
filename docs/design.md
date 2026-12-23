@@ -59,7 +59,7 @@ Couriers report every second, but their status rarely changes. With both in one 
 
 The first load test showed that the most expensive query was the smallest one: adding 1 to the current minute's totals. Four consumers were queueing for the same row, and it used 12.5 seconds of database time in a 30-second run. The consumer now adds up a batch in memory and writes once per minute touched.
 
-The statistics can be up to half a second behind as a result. Back-to-back runs showed no clear change in API response times, so the gain is spare database capacity.
+The statistics can be up to a second behind as a result. Back-to-back runs showed no clear change in API response times, so the gain is spare database capacity.
 
 ## When something fails
 
@@ -77,4 +77,4 @@ The statistics can be up to half a second behind as a result. Back-to-back runs 
 
 - One round handles 200 orders, so dispatch tops out near 200 orders a second. Beyond that, the city would be split into zones with one lock each.
 - PostgreSQL and Kafka each run as a single copy, so either one is a single point of failure.
-- The live map reads the whole city twice a second on each server. That suits a demo, not thousands of couriers on screen.
+- The live map reads the whole city once a second on each server. That suits a demo, not thousands of couriers on screen.

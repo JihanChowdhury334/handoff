@@ -31,11 +31,11 @@ services:
       app-2: { condition: service_healthy }
     restart: unless-stopped
 
-  # Sixty couriers and a steady trickle of orders, so there is something to watch.
+  # Forty couriers and a steady trickle of orders, so there is something to watch.
   sim:
     build: { context: ., target: sim }
     image: handoff-sim
-    command: live --servers http://web:8000 --couriers 60 --orders-per-minute 45 --seconds 7200 --speed 20
+    command: live --servers http://web:8000 --couriers 40 --orders-per-minute 30 --seconds 7200 --speed 20 --heartbeat-ms 1000
     depends_on: [web]
     restart: unless-stopped
 

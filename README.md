@@ -14,7 +14,7 @@ You need Docker.
 docker compose up --build
 ```
 
-Open <http://localhost:8080>. Sixty simulated couriers are already working. Press **Place an order**, click two points on the map, and follow your order. The API reference is at <http://localhost:8080/swagger-ui/index.html>.
+Open <http://localhost:8080>. Forty simulated couriers are already working. Press **Place an order**, click two points on the map, and follow your order. The API reference is at <http://localhost:8080/swagger-ui/index.html>.
 
 ## How it works
 
@@ -84,6 +84,14 @@ java -jar sim/target/handoff-sim.jar live --servers http://localhost:8081,http:/
 
 The server tests start real PostgreSQL and Kafka containers. For the load test, run `server/target/handoff-server.jar` twice with `PORT` set to 8081 and 8082, next to a local PostgreSQL and Kafka.
 
+## Put it online
+
+[deploy/setup.sh](deploy/setup.sh) installs everything on one new Ubuntu 24.04 server with 2 GB of memory, such as a $12 a month AWS Lightsail server. Use this as the server's launch script, and the site should be up on port 80 about 15 minutes later:
+
+```
+curl -fsSL https://raw.githubusercontent.com/JihanChowdhury334/handoff/main/deploy/setup.sh | bash
+```
+
 ## Where things are
 
 | Folder | What's in it |
@@ -92,6 +100,7 @@ The server tests start real PostgreSQL and Kafka containers. For the load test, 
 | `server` | The Spring Boot API, dispatcher and Kafka consumers |
 | `sim` | The simulator, load generator and matching comparison |
 | `web` | The React and TypeScript map |
+| `deploy` | The server setup script |
 
 ## What it doesn't do
 
